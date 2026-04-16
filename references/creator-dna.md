@@ -8,7 +8,7 @@
 - 10 small prompts > 1 monolithic prompt (each prompt handles one section or concern)
 - Screenshot sections, feed back to model for refinement (visual feedback loop)
 - Design tokens BEFORE layout. Always. Never pick colors during component creation.
-- Stack: React + Vite + TS + Tailwind + shadcn/ui + Framer Motion + hls.js
+- Stack: Next.js 15 + App Router + TS + Tailwind + shadcn/ui + GSAP + Lenis + Framer Motion + hls.js (Oddy's original stack was Vite-based; fkable adapts his methodology to Next.js)
 
 ## Harry Dry Pattern (Copy That Converts)
 

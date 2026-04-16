@@ -47,6 +47,10 @@ process.stdin.on('end', () => {
       const readOnlyPatterns = [
         /^\s*(ls|cat|head|tail|wc|file|stat|find|grep|rg|ag|git\s+(status|log|diff|show|branch|remote|tag|stash\s+list)|pwd|echo|which|type|man|env|printenv|node\s+-e|npm\s+run\s+(build|dev)|npx\s+playwright)/,
         /^\s*(cd|pushd|popd)\b/,
+        /ffmpeg/,
+        /curl.*generativelanguage/,
+        /npx\s+create-next-app/,
+        /npx\s+@gsap/,
       ];
       if (readOnlyPatterns.some(p => p.test(command))) {
         process.stdout.write(data);

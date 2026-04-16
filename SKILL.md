@@ -111,15 +111,36 @@ to fkable and enforce the design-first, assets-first pipeline ordering.
 
 **References to load:** `niche-research-protocol.md`, `design-language-extraction.md`
 
-**Actions -- launch 5 agents in parallel:**
+**Actions -- launch 5 agents in parallel using the Agent tool:**
 
-| Agent | Task | Output target |
-|-------|------|---------------|
-| Niche researcher | Top performers in vertical, positioning language, what converts | `.fkable/research.md` |
-| Design language extractor | Analyze all reference images: HSL palette, typography mood, spacing rhythm, effects (glass, gradient, glow) | `.fkable/design-language.md` |
-| Copy researcher | Vertical-specific copy patterns, competitor headlines, CTA language, social proof conventions | `.fkable/research.md` |
-| Competitor analyzer | Top 3-5 landing pages in this space via web search, strengths | `.fkable/research.md` |
-| Asset planner | What images are needed (hero bg, section bgs, product shots, social proof), aspect ratios, style direction | `.fkable/research.md` |
+Use a SINGLE message with 5 Agent tool calls (all `subagent_type: "general-purpose"`).
+Each agent RETURNS its findings as the agent result -- agents do NOT write to disk.
+After all 5 return, YOU consolidate the results into the output files.
+
+| Agent | Task | Prompt includes | Returns |
+|-------|------|-----------------|---------|
+| Niche researcher | Top performers in vertical, positioning language, what converts | User prompt from `context.md`, read `niche-research-protocol.md` | Markdown: `## Niche Analysis` section |
+| Design language extractor | Analyze all reference images: HSL palette, typography mood, spacing rhythm, effects | User prompt + reference images from `context.md`, read `design-language-extraction.md` | Full `design-language.md` content (this agent writes directly to `.fkable/design-language.md`) |
+| Copy researcher | Vertical-specific copy patterns, competitor headlines, CTA language, social proof conventions | User prompt from `context.md`, read `niche-research-protocol.md` | Markdown: `## Copy Patterns` section |
+| Competitor analyzer | Top 3-5 landing pages in this space via web search, strengths | User prompt from `context.md`, read `niche-research-protocol.md` | Markdown: `## Competitor Landscape` section |
+| Asset planner | What images are needed (hero bg, section bgs, product shots, social proof), aspect ratios, style direction | User prompt from `context.md`, research from other agents (runs last or receives context) | Markdown: `## Asset Manifest` section |
+
+**After all agents return:** Write consolidated `.fkable/research.md` with sections:
+```
+## Niche Analysis
+[Agent 1 output]
+
+## Copy Patterns
+[Agent 3 output]
+
+## Competitor Landscape
+[Agent 4 output]
+
+## Asset Manifest
+[Agent 5 output]
+```
+
+Agent 2 (design language extractor) writes `.fkable/design-language.md` directly.
 
 **Output:** `.fkable/research.md` + `.fkable/design-language.md`
 
@@ -202,8 +223,16 @@ to fkable and enforce the design-first, assets-first pipeline ordering.
 
 **Output:** Hero video asset (MP4 or WebP frame sequence)
 
+**ffmpeg check:** If scroll-controlled mode selected, verify ffmpeg: `which ffmpeg`.
+If not found, warn user and offer autoplay as alternative.
+
 **Skip condition:** If no fal.ai API key configured, skip this phase with a warning
-logged to `.fkable/todo.md`. The page still works without video.
+logged to `.fkable/todo.md`.
+
+**Video fallback:** If video generation is skipped (no API key, user declines, or
+generation fails): use the best hero image as a static background with a subtle CSS
+animation (slow Ken Burns scale from 1.0 to 1.05 over 20s, infinite). Update
+`enhanced-prompt.md` to reflect this fallback. The page still works without video.
 
 ---
 
@@ -234,6 +263,7 @@ Write `.fkable/plan.md` and `.fkable/todo.md` before starting.
 | 14 | SEO: metadata API, JSON-LD, semantic HTML, OpenGraph | -- |
 | 15 | Responsive polish: desktop (1440px), tablet (768px), mobile (375px) | -- |
 | 16 | **GATE 3** -- `npm run build` succeeds | -- |
+| 17 | Install Playwright for visual verification: `npx playwright install chromium` | -- |
 
 **Output:** Complete Next.js project + `.fkable/plan.md` + `.fkable/todo.md`
 
@@ -474,6 +504,25 @@ On step failure:
      - Assume "it probably worked" without verifying
 ```
 
+## OBSERVATION FORMAT
+
+After each step, log to `.fkable/todo.md` using this exact format:
+
+```markdown
+- [x] **Step name** -- what was done
+  Observation: [What actually happened. Include: files created/modified,
+  any surprises, measurements (build time, file count, error count).
+  NOT just "done" or "completed." The completion-guard hook checks for
+  the pattern `Observation:\s*\S` -- empty observations will block completion.]
+```
+
+Example:
+```markdown
+- [x] **Install dependencies** -- gsap, lenis, framer-motion, hls.js, lucide-react
+  Observation: All 6 packages installed. Total node_modules 847 packages.
+  @gsap/react pulled in as peer dep automatically. No warnings.
+```
+
 ---
 
 ## GATE DEFINITIONS
@@ -546,7 +595,7 @@ These are explicit bans. Violating any of these is a build failure.
 | 4 | No emojis in UI | Looks unprofessional. Use lucide-react icons. |
 | 5 | No `h-screen` | Use `min-h-[100dvh]` for correct mobile viewport behavior. |
 | 6 | No 3-column equal card grids with uniform shadows | The most common AI-generated layout pattern. Use asymmetric layouts, varied card sizes, or bento grids. |
-| 7 | No `#000000` pure black | Use off-black: zinc-950, neutral-950, or a dark shade from the design tokens. |
+| 7 | No `#000000` pure black | Use off-black from design tokens: `bg-background` with `--background: 0 0% 4%` or similar dark HSL value. Never use raw Tailwind color names. |
 | 8 | No AI copywriting cliches | Banned words: "Elevate", "Seamless", "Unleash", "Next-Gen", "Revolutionize", "Game-Changing", "Cutting-Edge", "Leverage", "Synergy", "Empower". |
 | 9 | No placeholder images | Generate ALL images via /imagen. Zero placeholder URLs. |
 | 10 | No text in generated images | Imagen text rendering is unreliable. All text is HTML. |

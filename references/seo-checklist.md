@@ -1,6 +1,6 @@
-# SEO Checklist
+# SEO & Accessibility Checklist
 
-> SEO requirements for Next.js landing pages.
+> SEO and accessibility requirements for Next.js landing pages.
 
 ## Metadata (Next.js App Router)
 
@@ -75,3 +75,13 @@ export const metadata: Metadata = {
 - [ ] Title tag under 60 characters
 - [ ] Meta description under 160 characters
 - [ ] No duplicate meta tags
+
+## Accessibility Baseline
+
+- [ ] All images have descriptive alt text (not "image" or "photo")
+- [ ] Color contrast passes WCAG AA (4.5:1 body text, 3:1 large text)
+- [ ] All interactive elements keyboard-focusable with visible focus ring
+- [ ] Semantic HTML used (nav, main, section, article, footer)
+- [ ] No information conveyed by color alone
+- [ ] Skip-to-content link present as first focusable element
+- [ ] ARIA labels on icon-only buttons (e.g., mobile menu toggle)

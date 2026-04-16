@@ -36,6 +36,7 @@ You make 3 decisions total: hero video description, video model, and playback mo
 - [Claude Code](https://claude.ai/claude-code) installed and running
 - `GEMINI_API_KEY` environment variable set (for Imagen 4.0 image generation)
 - fal.ai MCP configured (optional -- for video generation)
+- ffmpeg installed (optional -- required only for scroll-controlled video mode)
 - Node.js and jq installed
 
 ## Install

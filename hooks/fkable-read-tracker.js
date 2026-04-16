@@ -38,7 +38,8 @@ process.stdin.on('end', () => {
     }
 
     const readsPath = path.join(fkableDir, '.reads');
-    const entry = `${Date.now()}\t${filePath}\n`;
+    const resolvedFilePath = path.resolve(filePath);
+    const entry = `${Date.now()}\t${resolvedFilePath}\n`;
 
     try {
       let existing = '';
